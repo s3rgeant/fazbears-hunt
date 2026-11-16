@@ -343,6 +343,10 @@ util.PrecacheSound("fnaf2/gfreddy/outworld_ambient_2.wav")
 
 team.SetUp( 27, "Secret Animatronics", Color(255, 0, 0), true )
 
+local gfreddy_spawnchance = CreateConVar("fh_gfreddy_spawn_chance", "15", 
+	{FCVAR_ARCHIVE, FCVAR_REPLICATED}, 
+	"Spawn Chance of Golden Freddy.", 0, 100)
+
 local gfreddy_enraged_movement = {130, 560, 130, 250}
 
 hook.Add("fh_startgame", "spawn_wgfreddy", function(roundType)
@@ -352,7 +356,7 @@ hook.Add("fh_startgame", "spawn_wgfreddy", function(roundType)
 		return
 	end
 	
-	if math.random(1,8) == 1 or GetConVar( "developer" ):GetBool() then
+	if math.random(1,100) <= gfreddy_spawnchance:GetInt() or GetConVar( "developer" ):GetBool() then
 		if roundType == 0 then
 			local players = team.GetPlayers(TEAM_SURVIVOR)
 			local count = table.Count(players)

@@ -35,8 +35,8 @@ SWEP.Spawnable = true
 SWEP.Gifted = true
 
 SWEP.ViewModelFOV = 60
-SWEP.ViewModel = "models/fh/weapons/v_pumpshotgun.mdl"
-SWEP.WorldModel = "models/fh/weapons/w_shotgun.mdl"
+SWEP.ViewModel =  Model("models/fh/weapons/v_pumpshotgun.mdl")
+SWEP.WorldModel = Model("models/fh/weapons/w_shotgun.mdl")
 SWEP.ViewModelFlip = false
 
 SWEP.SwayScale = 0.5
@@ -85,7 +85,7 @@ end
 function SWEP:SetupDataTables()
     self:NetworkVar( "Int",   0, "ShotgunReload" )    -- 0: не перезаряжается, 1: начало, 2: дозарядка
     self:NetworkVar( "Float", 0, "ShotgunReloadTimer" )
-    self:NetworkVar( "Float", 1, "IdleTimer" )
+    self:NetworkVar( "Float", 1, "NextIdle" )
     self:NetworkVar( "Int",   1, "IsIdle" )           -- 0: нужно играть idle, 1: уже сыгран
 end
 
@@ -101,7 +101,7 @@ function SWEP:Deploy()
     if IsValid(vm) then
         self:SetNextPrimaryFire( CurTime() + vm:SequenceDuration() )
         self:SetNextSecondaryFire( CurTime() + vm:SequenceDuration() )
-        self:SetIdleTimer( CurTime() + vm:SequenceDuration() )
+        self:SetNextIdle( CurTime() + vm:SequenceDuration() )
     end
 
     self:SetShotgunReload( 0 )
@@ -182,12 +182,12 @@ function SWEP:PrimaryAttack()
     self:SetNextPrimaryFire( CurTime() + self.Primary.Delay )
     self:SetNextSecondaryFire( CurTime() + self.Primary.Delay )
     self:SetIsIdle( 0 )
-    self:SetIdleTimer( CurTime() + 1.1 )
+    self:SetNextIdle( CurTime() + 1.1 )
     self:SetShotgunReloadTimer( CurTime() + 0.8 )
     
     if self:Clip1() <= 0 and self:Ammo1() <= 0 then
         self:SendWeaponAnim( ACT_VM_PRIMARYATTACK_SILENCED )
-        self:SetIdleTimer( CurTime() + 5 )
+        self:SetNextIdle( CurTime() + 5 )
         self:SetShotgunReloadTimer( CurTime() + 5 )
         
         timer.Simple( 1.1, function()
@@ -266,7 +266,7 @@ function SWEP:SecondaryAttack()
     self:SetNextPrimaryFire( curtime + self.Secondary.Delay )
     self:SetNextSecondaryFire( curtime + self.Secondary.Delay )
     self:SetIsIdle( 0 )
-    self:SetIdleTimer( curtime + owner:GetViewModel():SequenceDuration() )
+    self:SetNextIdle( curtime + owner:GetViewModel():SequenceDuration() )
 end
 
 function SWEP:Reload()
@@ -285,7 +285,7 @@ function SWEP:Reload()
         self:SetShotgunReload( 1 )
         self:SetShotgunReloadTimer( CurTime() + 0.5 )
         self:SetIsIdle( 0 )
-        self:SetIdleTimer( CurTime() + 0.6 )
+        self:SetNextIdle( CurTime() + 0.6 )
         self:SetClip1( self:Clip1() + 1 )
     end
 end
@@ -294,7 +294,7 @@ function SWEP:Think()
     local owner = self:GetOwner()
     local curTime = CurTime()
     
-    self:StopSound( "Weapon_Shotgun.Special1" )
+    --self:StopSound( "Weapon_Shotgun.Special1" )
     
     local reloadState = self:GetShotgunReload()
     local reloadTimer = self:GetShotgunReloadTimer()
@@ -314,13 +314,16 @@ function SWEP:Think()
         else
             self:EmitSound( ")weapons/shotgun/gunother/shotgun_load_shell_2.wav" )
             self:SendWeaponAnim( ACT_VM_RELOAD_IDLE )
+            
+            self:SetNextPrimaryFire( curTime + 1 )
+            self:SetNextSecondaryFire( curTime + 1 )
             self:SetClip1( self:Clip1() + 1 )
             self:SetShotgunReload( 2 )
             self:SetShotgunReloadTimer( curTime + 0.42 )
         end
         
         self:SetIsIdle( 0 )
-        self:SetIdleTimer( curTime + 0.6 )
+        self:SetNextIdle( curTime + 0.6 )
     end
     
     if reloadState == 2 and reloadTimer <= curTime then
@@ -329,25 +332,28 @@ function SWEP:Think()
         if self:Clip1() >= self.Primary.ClipSize or self:Ammo1() <= 0 then
             self:SendWeaponAnim( ACT_SHOTGUN_RELOAD_FINISH )
             local vm = owner:GetViewModel()
-            local seqDur = IsValid( vm ) and vm:SequenceDuration() or 0.5
+            local seqDur = IsValid( vm ) and vm:SequenceDuration() or .5
             
-            self:SetNextPrimaryFire( curTime + seqDur )
-            self:SetNextSecondaryFire( curTime + seqDur )
+            self:SetNextPrimaryFire( curTime + .6 )
+            self:SetNextSecondaryFire( curTime + .6 )
             self:SetShotgunReload( 0 )
             self:SetShotgunReloadTimer( curTime + seqDur )
         else
             self:EmitSound( ")weapons/shotgun/gunother/shotgun_load_shell_2.wav" )
             self:SendWeaponAnim( ACT_VM_RELOAD_IDLE )
+            self:SetNextPrimaryFire( curTime + .6 )
+            self:SetNextSecondaryFire( curTime + .6 )
             self:SetClip1( self:Clip1() + 1 )
             self:SetShotgunReload( 2 )
             self:SetShotgunReloadTimer( curTime + 0.42 )
         end
         
         self:SetIsIdle( 0 )
-        self:SetIdleTimer( curTime + 0.7 )
+        self:SetNextIdle( curTime + 0.7 )
     end
     
-    if self:GetIsIdle() == 0 and self:GetIdleTimer() > curTime and self:GetIdleTimer() < curTime + 0.1 then
+    if self:GetIsIdle() == 0 and curTime >= self:GetNextIdle() and self:GetNextIdle() > 0 then
+        self:SetNextIdle( -1 )
         self:SendWeaponAnim( ACT_VM_IDLE )
         self:SetIsIdle( 1 )
     end

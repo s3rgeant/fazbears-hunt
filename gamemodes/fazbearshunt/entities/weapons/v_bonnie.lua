@@ -4,9 +4,9 @@ SWEP.Base = "v_base"
 
 if CLIENT then
 	CreateVBaseFovHandler(SWEP, "cl_fov_bonnie", "Bonnie", 95)
-end
+end 
 
-SWEP.ViewModel = "models/speps/vm/oldbonnie.mdl"
+SWEP.ViewModel = Model("models/speps/vm/oldbonnie.mdl")
 SWEP.m_WeaponDeploySpeed = 0.7
 SWEP.Secondary.Automatic = true
 

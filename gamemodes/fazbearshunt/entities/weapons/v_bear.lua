@@ -14,6 +14,9 @@ SWEP.CalcMinimalViewModelView = Vector(4,0,-8)
 SWEP.HitDelay = 0.8	-- через сколько удар будет произвёден насильно после замаха, если ты долго держишь лкм
 SWEP.ChargeStartTime = 0 -- время начала удержания ЛКМ
 
+SWEP.Skin = 5
+SWEP.Bodygroup = "Microphone"
+
 SWEP.HitSize = {
 	Min = Vector( -18, -18, -24 ),
 	Max = Vector( 18, 18, 16 )
@@ -23,6 +26,11 @@ function SWEP:SetupDataTables()
     self:NetworkVar("Float", 0, "NextMeleeAttack")
     self:NetworkVar("Bool", false, "IsCharging")
     return self.BaseClass.SetupDataTables and self.BaseClass.SetupDataTables(self)
+end
+
+function SWEP:Initialize()
+	self:SetSkin(self.Skin)
+	self:SetBodygroup(self:FindBodygroupByName(self.Bodygroup), 1)
 end
 
 function SWEP:SetupAnimations()

@@ -205,7 +205,7 @@ local forcetmdistance = 1100
 local function getTeammates(lp, rule)
     if not istable(animatronics) or table.IsEmpty(animatronics) then return nil end
 
-    if render.GetRenderTarget() == nil then return nil end
+    if not isRenderingScreen then return end
 
     local out = {}
     local viewOrigin = lp:EyePos()

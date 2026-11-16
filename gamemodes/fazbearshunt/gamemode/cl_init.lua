@@ -92,6 +92,7 @@ function GM:CalcView( ply, origin, angles, fov, znear, zfar )
 end
 
 local cl_use_min_viewmodels = CreateClientConVar( "cl_use_min_viewmodels", "0", true, false, "Use minimal viewmodels (like in TF2)" )
+local def_minview = Vector(15,5,-6)
 function GM:CalcViewModelView( wep, vm, oldEyePos, oldEyeAng, eyePos, eyeAng )
 
 	if ( !IsValid( wep ) ) then return end
@@ -115,7 +116,7 @@ function GM:CalcViewModelView( wep, vm, oldEyePos, oldEyeAng, eyePos, eyeAng )
 	end
 
 	if cl_use_min_viewmodels:GetBool() then
-		local minOffset = wep.CalcMinimalViewModelView or Vector(15,5,-6)
+		local minOffset = wep.CalcMinimalViewModelView or def_minview
 
 		if wep.HandleMinViewModel ~= false then
 		
@@ -383,9 +384,14 @@ end)
 
 local myself
 
-hook.Add("PreDrawViewModel", "fix_flying_viewmodels", function(vm, ply, weapon)
+hook.Add("PreDrawViewModel", "fix_flying_viewmodels", function(vm, ply, wep)
 	myself = myself or LocalPlayer()
+	
 	local mode = myself:GetObserverMode()
+	
+	if wep ~= myself:GetActiveWeapon() then
+		return true
+	end
 	
 	-- если я наблюдатель
 	if mode ~= OBS_MODE_NONE then
@@ -395,7 +401,7 @@ hook.Add("PreDrawViewModel", "fix_flying_viewmodels", function(vm, ply, weapon)
 	-- если я живот
 	elseif mode == OBS_MODE_NONE then
 	
-		local owner = weapon:GetOwner()
+		local owner = wep:GetOwner()
 		
 		if owner ~= myself then
 			return true

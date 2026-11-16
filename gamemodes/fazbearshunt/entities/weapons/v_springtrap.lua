@@ -6,7 +6,7 @@ if CLIENT then
 	CreateVBaseFovHandler(SWEP, "cl_fov_springtrap", "Springtrap", 90)
 end
 
-SWEP.ViewModel = "models/ufmp/fnaf3/vm/Springtrap.mdl"
+SWEP.ViewModel = Model("models/ufmp/fnaf3/vm/Springtrap.mdl")
 SWEP.m_WeaponDeploySpeed = 0.6
 
 SWEP.HandleMinViewModel = true

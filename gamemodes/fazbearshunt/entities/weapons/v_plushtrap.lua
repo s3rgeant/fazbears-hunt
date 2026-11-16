@@ -7,7 +7,7 @@ if CLIENT then
 	CreateVBaseFovHandler(SWEP, "cl_fov_plushtrap", "Plushtrap", 100)
 end
 
-SWEP.ViewModel = "models/tetTris/vm/Plushtrap.mdl"
+SWEP.ViewModel = Model("models/tetTris/vm/Plushtrap.mdl")
 SWEP.m_WeaponDeploySpeed = 0.6
 SWEP.SwayScale = 0.5
 

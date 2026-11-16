@@ -9,7 +9,7 @@ SWEP.Instructions	= ""
 
 SWEP.ViewModelFOV	= 100
 SWEP.ViewModelFlip	= false
-SWEP.ViewModel		= "models/speps/vm/oldfreddy.mdl"
+SWEP.ViewModel		= Model("models/speps/vm/oldfreddy.mdl")
 SWEP.WorldModel		= ""
 SWEP.UseHands = false
 SWEP.DrawAmmo = false

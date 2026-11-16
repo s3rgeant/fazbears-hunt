@@ -15,5 +15,4 @@ $phongalbedotint                        "1"
 $phongfresnelranges                  "[0.05 0.5 1]"
 $halflambert                                 "0"
 $diffuseexp                                  "1.5"
-$nocull                                         "1"
 }

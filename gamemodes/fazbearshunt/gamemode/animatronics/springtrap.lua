@@ -459,6 +459,7 @@ plushtrap_visionrange = CreateConVar( "fh_plushtrap_highlight_range", "2200", { 
 --PLUSHTRAP
 
 local plushtrapRiders = {}
+local plushtrapVictims = {}
 
 local pt_speed_normal = {450,200,210}
 local pt_speed_slowed = {410,150,0}
@@ -531,7 +532,10 @@ pills.register("pill_plushtrap",{
 		if CLIENT then return end
 		ply:SetCollisionGroup(COLLISION_GROUP_NONE)
 		
-		plushtrapRiders[ply] = nil
+		if plushtrapRiders[ply] then
+			plushtrapVictims[ plushtrapRiders[ply] ] = nil
+			plushtrapRiders[ply] = nil
+		end
 	end,
 	
 	moveMod=function(ply,ent,mv,cmd)
@@ -539,6 +543,7 @@ pills.register("pill_plushtrap",{
 			if ent.AttackJump then
 				local mins = pt_j_mins
 				local maxs = pt_j_maxs
+				
 
 				local startpos = ply:GetPos()
 				local aimvec = ply:GetAimVector()
@@ -554,7 +559,6 @@ pills.register("pill_plushtrap",{
 				local target = tr.Entity
 				
 				if tr.Hit and IsValid(target) and target:IsPlayer() and target:IsSurvivor() and !PlayerInOutworld(target) then
-					plushtrapRiders[ply] = target
 				
 					ply:EmitSound("fnaf3/plushtrap/plu_hitched.mp3")
 					
@@ -563,6 +567,9 @@ pills.register("pill_plushtrap",{
 					
 					ent:SetNWEntity("KissingTarget", target)
 					ent:PillAnim("kiss")
+					
+					plushtrapRiders[ply] = target
+					plushtrapVictims[target] = ply
 					
 					local wep = ply:GetActiveWeapon()
 					
@@ -714,11 +721,7 @@ pills.register("pill_plushtrap",{
 				edata:SetEntity( target )
 				util.Effect("BloodImpact", edata, true, true)
 				
-				target.SpeedSlowEnd = CurTime() + 2.2
-				
-				net.Start("fh_oldshotgun_slowdown")
-					net.WriteFloat(target.SpeedSlowEnd)
-				net.Send(target)
+				ply:SetSpeedSlowdown(2.2)
 				
 				timer.Simple(.5, function()
 					if not IsValid(ent) or not IsValid(ply) then return end
@@ -728,11 +731,7 @@ pills.register("pill_plushtrap",{
 					ply:SetParent()
 					ply:SetMoveType(MOVETYPE_WALK)
 				
-					ply.SpeedSlowEnd = CurTime() + 1.5
-					
-					net.Start("fh_oldshotgun_slowdown")
-						net.WriteFloat(ply.SpeedSlowEnd)
-					net.Send(ply)
+					ply:SetSpeedSlowdown(1.5)
 					
 					local dir = Vector(0,0,0)
 					if IsValid(target) then
@@ -918,4 +917,37 @@ if CLIENT then
 			lp:ChatPrint(string.format(language.GetPhrase('fazhunt.springtrap.target'), player:Nick() ))
 		end
 	end)
+else
+	local function p(target)
+		if plushtrapVictims[target] then
+			local plush = plushtrapVictims[target]
+			
+			if IsValid(plush) then
+				local ent = plush:GetPillCostume()
+				
+				if IsValid(ent) then
+					ent.anim = nil
+					ent:SetNWEntity("KissingTarget", NULL)
+					
+					plush:SetParent()
+					plush:SetMoveType(MOVETYPE_WALK)
+					plush:SetSpeedSlowdown(1.5)
+					plush:GoPillThirdperson(.5)
+					cooldown.SetSend(plush, "hitch", 8)
+					
+					local dir = Vector(0,0,0)
+					if IsValid(target) then
+						dir = target:GetAimVector()
+					end
+					plush:SetLocalVelocity(-dir * 125 + Vector(0,0,300))
+					
+				end
+				plushtrapRiders[plush] = nil
+			end
+			
+			plushtrapVictims[target] = nil
+		end
+	end
+	hook.Add("DoPlayerDeath", "fh_plushtrap", p)
+	hook.Add("PlayerDisconnected", "fh_plushtrap", p)
 end

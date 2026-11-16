@@ -11,18 +11,12 @@ pills.register("pill_wchica2",{
 	printName="Withered Chica",
 	model="models/fh/animatronics/UFMP/WitheredChica.mdl",
 	modelScale="1.4",
-	--[[	
 	options=function() return {
 		["default"] = {
-			-- ничего
-		},
-		["halloween"] = {
-			skin = 1
-		},
-		["christmas"] = {
-			bodyGroups = { [0] = 2 },
+			bodyGroups = { [1] = 1 },
 		},
 	} end,
+	--[[	
 	option=IsHalloween() and "halloween" or IsChristmas() and "christmas" or "default",
 	]]--
 	anims={

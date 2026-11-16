@@ -199,6 +199,7 @@ function CreateVBaseFovHandler(swep, cvar, name, defValue)
 	swep.ViewModelFOV = vfov:GetFloat() or defValue
 	
     cvars.AddChangeCallback(cvar, function(name, old_value, new_value)
+		if swep then swep.ViewModelFOV = tonumber(new_value) end
 		local wep = LocalPlayer():GetActiveWeapon()
 		if IsValid(wep) and wep.ClassName == swep.ClassName then
 			wep.ViewModelFOV = tonumber(new_value) or defValue

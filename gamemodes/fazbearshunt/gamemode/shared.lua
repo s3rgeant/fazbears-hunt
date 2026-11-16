@@ -568,11 +568,20 @@ function killers.GetColor(killer)
 	return color_white
 end
 
-function formatTime(secs)
+local mfloor = math.floor
+local mround = math.Round
+function formatTime(secs, round)
 	if !secs then return nil end
-    local minutes = math.floor(secs / 60)
-    local secs = math.floor(secs % 60)
-    return string.format("%02d:%02d", minutes, secs)
+	
+	local minutes
+	if round then
+		minutes = mround(secs / 60)
+		secs = mround(secs % 60)
+	else
+		minutes = mfloor(secs / 60)
+		secs = mfloor(secs % 60)
+	end
+	return string.format("%02d:%02d", minutes, secs)
 end
 
 teamColors = {
@@ -583,23 +592,23 @@ teamColors = {
 }
 
 utf8.sub = function(str, startChar, endChar)
-    local startByte = utf8.offset(str, startChar)
-    local endByte = utf8.offset(str, endChar + 1) and (utf8.offset(str, endChar + 1) - 1) or #str
-    if startByte and endByte then
-        return string.sub(str, startByte, endByte)
-    else
-        return ""
-    end
+	local startByte = utf8.offset(str, startChar)
+	local endByte = utf8.offset(str, endChar + 1) and (utf8.offset(str, endChar + 1) - 1) or #str
+	if startByte and endByte then
+		return string.sub(str, startByte, endByte)
+	else
+		return ""
+	end
 end
 
 hook.Add("ShouldCollide", "fh_collisions", function(ent1, ent2)
-    local snca = ent1.ShouldNotCollide
-    if snca and snca( ent1, ent2 ) then return ( false ) end
+	local snca = ent1.ShouldNotCollide
+	if snca and snca( ent1, ent2 ) then return ( false ) end
 
-    local sncb = ent2.ShouldNotCollide
-    if sncb and sncb( ent2, ent1 ) then return ( false ) end
+	local sncb = ent2.ShouldNotCollide
+	if sncb and sncb( ent2, ent1 ) then return ( false ) end
 	
-    local isPlayer1, isPlayer2 = ent1:IsPlayer(), ent2:IsPlayer()
+	local isPlayer1, isPlayer2 = ent1:IsPlayer(), ent2:IsPlayer()
 	
 	if CLIENT then
 		if isPlayer1 and ent1:GetNW2Entity("HeldEnt") == ent2 then
@@ -609,24 +618,24 @@ hook.Add("ShouldCollide", "fh_collisions", function(ent1, ent2)
 		end
 	end
 	
-    local cg1, cg2 = ent1:GetCollisionGroup(), ent2:GetCollisionGroup()
-    local class1, class2 = ent1:GetClass(), ent2:GetClass()
+	local cg1, cg2 = ent1:GetCollisionGroup(), ent2:GetCollisionGroup()
+	local class1, class2 = ent1:GetClass(), ent2:GetClass()
 
     -- Shadow + Golden Freddy
-    if cg1 == COLLISION_GROUP_DEBRIS and isPlayer1 then
-        if class2 ~= "prop_dynamic" and class2 ~= "func_train" and class2 ~= "func_tracktrain" then
-            return false
-        end
-    elseif cg2 == COLLISION_GROUP_DEBRIS and isPlayer2 then
-        if class1 ~= "prop_dynamic" and class1 ~= "func_train" and class1 ~= "func_tracktrain" then
-            return false
-        end
-    end
+	if cg1 == COLLISION_GROUP_DEBRIS and isPlayer1 then
+		if class2 ~= "prop_dynamic" and class2 ~= "func_train" and class2 ~= "func_tracktrain" then
+			return false
+		end
+	elseif cg2 == COLLISION_GROUP_DEBRIS and isPlayer2 then
+		if class1 ~= "prop_dynamic" and class1 ~= "func_train" and class1 ~= "func_tracktrain" then
+			return false
+		end
+	end
 
     -- игрок плюштрап может проходить через игроков
-    if cg2 == COLLISION_GROUP_PASSABLE_DOOR and isPlayer1 and cg1 ~= cg2 then
-        return false
-    end
+	if cg2 == COLLISION_GROUP_PASSABLE_DOOR and isPlayer1 and cg1 ~= cg2 then
+		return false
+	end
 end)
 
 local meta = FindMetaTable("Player")
@@ -663,7 +672,7 @@ if CLIENT then
 	net.Receive("fh_change_notprefered", function()
 		local killer = net.ReadString()
 		local bool = net.ReadBool()
-	
+
 		pill_makePreferable(killer, bool)
 		--save_dontPrefer()
 

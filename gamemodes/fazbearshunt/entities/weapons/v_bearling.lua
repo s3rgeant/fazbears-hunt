@@ -6,7 +6,7 @@ if CLIENT then
 	CreateVBaseFovHandler(SWEP, "cl_fov_bearling", "Bearling5", 110)
 end
 
-SWEP.ViewModel = "models/fh/animatronics/vm/bear5.mdl"
+SWEP.ViewModel = Model("models/fh/animatronics/vm/bear5.mdl")
 SWEP.Secondary.Automatic = true
 
 SWEP.HandleMinViewModel = true
@@ -71,18 +71,14 @@ function SWEP:SecondaryAttack()
 	
 	if ply:IsFrozen() then return end
 	
-	if IsFirstTimePredicted() then
-		self:HandleAnimation("crit", 0.5, true)
-	end
+	self:HandleAnimation("crit", 0.5, true)
 	local now = CurTime()
 	
-	if SERVER then
-		self:SetNextPrimaryFire(now + self.CritAttackDelay)
-		self:SetNextSecondaryFire(now + self.CritAttackDelay)
-		self:SetNextMeleeAttack( now + self.CritHitDelay )
-	
-		self:SetLastAttack(now)
-	end
+	self:SetNextPrimaryFire(now + self.CritAttackDelay)
+	self:SetNextSecondaryFire(now + self.CritAttackDelay)
+	self:SetNextMeleeAttack( now + self.CritHitDelay )
+
+	self:SetLastAttack(now)
 end
 
 function SWEP:DealDamage()

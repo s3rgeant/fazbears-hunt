@@ -159,40 +159,62 @@ local function QuickIsStuckHull(ent, oldColl, ignoreWorld)
 	return tr.Hit, tr.Entity
 end
 
+local directions = {
+	Vector(12, 0, 0),
+	Vector(-12, 0, 0),
+	Vector(0, 12, 0),
+	Vector(0, -12, 0),
+	
+	Vector(6, 6, 0),
+	Vector(-6, 6, 0),
+	Vector(6, -6, 0),
+	Vector(-6, -6, 0),
+	
+	Vector(0, 0, 5),
+	Vector(0, 0, -5),
+}
 local function FindSafePosition(ply, startPos)
 	if !startPos then
 		startPos = ply:GetPos()
 	end
-    local directions = {
-        Vector(12, 0, 0),
-        Vector(-12, 0, 0),
-        Vector(0, 12, 0),
-        Vector(0, -12, 0),
-        Vector(0, 0, 5),
-        Vector(0, 0, -5),
-    }
 	
 	local Hull_OBBmins = ply:OBBMins()
 	local Hull_OBBMaxs = ply:OBBMaxs()
-
-    for i = 1, 12 do
-        for _, dir in ipairs(directions) do
-            local checkPos = startPos + dir * i
-            local tr = util.TraceHull({
-                start = checkPos,
-                endpos = startPos,
-                mins = Hull_OBBmins,
-                maxs = Hull_OBBMaxs,
-                filter = ply
-            })
+	
+	local viewoff = ply:GetCurrentViewOffset()
+	viewoff.x = 0
+	viewoff.y = 0
+	
+	local rember = {}
+	for i = 1, 12 do
+		for _, dir in ipairs(directions) do
+			local checkPos = startPos + dir * i
+			local trh = util.TraceHull({
+				start = checkPos,
+				endpos = checkPos,
+				mins = Hull_OBBmins,
+				maxs = Hull_OBBMaxs,
+				filter = ply
+			})
 			
-			debugoverlay.Box( checkPos, Hull_OBBmins, Hull_OBBMaxs, 10, Color( 255, 255, 255, 10 ) )
-
-            if not tr.Hit then
-                return checkPos
-            end
-        end
-    end
+			local tr = util.TraceLine({
+				start = checkPos + viewoff,
+				endpos = checkPos + viewoff,
+			})
+			
+			debugoverlay.Box( checkPos, Hull_OBBmins, Hull_OBBMaxs, 10, Color( 255, 255, 255, 2 ) )
+			
+			if not trh.Hit and (not tr.Hit or tr.Entity == ply) then
+				return checkPos
+			end
+			
+			if not trh.Hit then rember[#rember + 1] = checkPos end
+		end
+	end
+	
+	if #rember > 0 then
+		return rember[math.random(#rember)]
+	end
 	
 	local area = navmesh.GetNearestNavArea( startPos, nil, nil, nil, false )
 	
@@ -200,7 +222,7 @@ local function FindSafePosition(ply, startPos)
 		return area:GetCenter()
 	end
 
-    return nil
+	return nil
 end
 
 local nextCheckTime = {}

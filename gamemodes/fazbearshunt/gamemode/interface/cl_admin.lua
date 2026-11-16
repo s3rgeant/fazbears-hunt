@@ -535,9 +535,10 @@ local function OpenAdminPanel()
 		local eventsPanel = vgui.Create( "DPanel", roundSheet )
 		roundSheet:AddSheet( language.GetPhrase("fazhunt.adminpanel.events"), eventsPanel, "icon16/cog.png" )
 		
-		AddCheckbox(eventsPanel, 10, 14, language.GetPhrase("fazhunt.adminpanel.gift_spawning"), conVars.fh_gifts_spawning, "fh_gifts_spawning")
-		AddCheckbox(eventsPanel, 180, 14, language.GetPhrase("fazhunt.adminpanel.goldenfreddy_spawning"), conVars.fh_goldenfreddy_spawning, "fh_goldenfreddy_spawning")
-		AddNetActionButton(eventsPanel, 10, 40, 150, 40, language.GetPhrase("fazhunt.adminpanel.spawn_gifts"), "fh_spawn_gifts")
+		AddCheckbox(eventsPanel, 10, 14, "#fazhunt.adminpanel.gift_spawning", conVars.fh_gifts_spawning, "fh_gifts_spawning")
+		AddCheckbox(eventsPanel, 180, 14, "#fazhunt.adminpanel.goldenfreddy_spawning", conVars.fh_goldenfreddy_spawning, "fh_goldenfreddy_spawning")
+		AddSlider(eventsPanel, 180, 32, "#fazhunt.adminpanel.gfreddy_spawnchance", 1, 100, GetConVar("fh_gfreddy_spawn_chance"):GetInt(), 0, "fh_gfreddy_spawn_chance")
+		AddNetActionButton(eventsPanel, 10, 40, 150, 40, "#fazhunt.adminpanel.spawn_gifts", "fh_spawn_gifts")
 
 		local lbl = vgui.Create("DLabel", eventsPanel)
 		lbl:SetPos(10, 84)
@@ -549,7 +550,7 @@ local function OpenAdminPanel()
 				КАРТА
 		]]--
 		local highlightPanel = vgui.Create( "DPanel", roundSheet )
-		roundSheet:AddSheet( "Карта", highlightPanel, "icon16/map.png" )
+		roundSheet:AddSheet( "#map", highlightPanel, "icon16/map.png" )
 
 		local sliders = {
 			{"highlight.cooldown", "set_highlight_delay", 10, 240, GetConVar("halo_cooldown"):GetInt()},

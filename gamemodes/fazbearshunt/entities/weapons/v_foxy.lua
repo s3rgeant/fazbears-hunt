@@ -6,7 +6,7 @@ if CLIENT then
 	CreateVBaseFovHandler(SWEP, "cl_fov_foxy", "Foxy", 100)
 end
 
-SWEP.ViewModel = "models/speps/vm/oldfoxy.mdl"
+SWEP.ViewModel = Model("models/speps/vm/oldfoxy.mdl")
 SWEP.m_WeaponDeploySpeed = 0.5
 SWEP.LandHold = 0.2
 SWEP.JumpHold = 0.5

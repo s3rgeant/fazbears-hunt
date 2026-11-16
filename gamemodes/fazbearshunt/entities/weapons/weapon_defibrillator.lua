@@ -22,11 +22,11 @@ SWEP.Spawnable = true
 
 SWEP.Gifted = true
 
-local paddle_WM = "models/weapons/defib/w_eq_defibrillator_paddles.mdl"
-local def_WM = "models/weapons/defib/w_eq_defibrillator.mdl"
+local paddle_WM = Model("models/weapons/defib/w_eq_defibrillator_paddles.mdl")
+local def_WM = Model("models/weapons/defib/w_eq_defibrillator.mdl")
 
 --SWEP.ViewModelFOV = 75
-SWEP.ViewModel = "models/weapons/defib/v_defibrillator.mdl"
+SWEP.ViewModel = Model("models/weapons/defib/v_defibrillator.mdl")
 SWEP.WorldModel = def_WM
 SWEP.ViewModelFlip = false
 SWEP.BobScale = 1

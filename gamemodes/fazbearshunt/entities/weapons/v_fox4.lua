@@ -9,4 +9,4 @@ end
 SWEP.HandleMinViewModel = true
 SWEP.CalcMinimalViewModelView = Vector(6,0,-10)
 
-SWEP.ViewModel = "models/fh/animatronics/vm/fox4.mdl"
+SWEP.ViewModel = Model("models/fh/animatronics/vm/fox4.mdl")

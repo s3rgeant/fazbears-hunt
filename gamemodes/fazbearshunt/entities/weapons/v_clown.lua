@@ -6,7 +6,7 @@ if CLIENT then
 	CreateVBaseFovHandler(SWEP, "cl_fov_clown", "Clown", 110)
 end
 
-SWEP.ViewModel = "models/tetTris/vm/springtrap_clown.mdl"
+SWEP.ViewModel = Model("models/tetTris/vm/springtrap_clown.mdl")
 SWEP.m_WeaponDeploySpeed = 0.6
 
 SWEP.HandleMinViewModel = true

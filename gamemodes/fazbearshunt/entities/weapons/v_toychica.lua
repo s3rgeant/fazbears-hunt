@@ -9,7 +9,7 @@ end
 SWEP.HandleMinViewModel = true
 SWEP.CalcMinimalViewModelView = Vector(4,0,-6)
 
-SWEP.ViewModel = "models/ufmp/fnaf2/toys/vm/toychica.mdl"
+SWEP.ViewModel = Model("models/ufmp/fnaf2/toys/vm/toychica.mdl")
 
 function SWEP:SetupAnimations()
 	self:AddAnimation("draw")

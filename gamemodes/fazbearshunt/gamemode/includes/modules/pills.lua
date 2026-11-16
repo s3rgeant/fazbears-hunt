@@ -381,15 +381,6 @@ hook.Add("KeyPress", "pk_pill_keypress_nolc_shared", function(ply, key)
 	end
 end)
 
-hook.Add("CalcMainActivity", "pk_pill_calc_activity", function(ply, vel)
-	local ent = getMappedEnt(ply)
-
-	if IsValid(ent) then
-		ply:SetCycle( ent:GetCycle() )
-		return ACT_INVALID, ent:GetSequence()
-	end
-end)
-
 function GM:UpdateAnimation( ply, velocity, maxseqgroundspeed )
 	local rate = 1
 	

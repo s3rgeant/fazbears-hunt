@@ -6,7 +6,7 @@ if CLIENT then
 	CreateVBaseFovHandler(SWEP, "cl_fov_mangle", "Mangle", 95)
 end
 
-SWEP.ViewModel = "models/fh/animatronics/ufmp/fnaf2/vm/themangle.mdl"
+SWEP.ViewModel = Model("models/fh/animatronics/ufmp/fnaf2/vm/themangle.mdl")
 
 SWEP.HandleMinViewModel = true
 SWEP.CalcMinimalViewModelView = Vector(2,0,-10)

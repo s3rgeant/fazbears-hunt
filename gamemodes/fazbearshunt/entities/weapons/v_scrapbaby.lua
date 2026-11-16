@@ -6,7 +6,7 @@ if CLIENT then
 	CreateVBaseFovHandler(SWEP, "cl_fov_scrapbaby", "Scrap Baby", 100)
 end
 
-SWEP.ViewModel = "models/torres/ffps/salvage/vm/scrapbabyv19.mdl"
+SWEP.ViewModel = Model("models/torres/ffps/salvage/vm/scrapbabyv19.mdl")
 SWEP.m_WeaponDeploySpeed = 0.7
 SWEP.LandHold = 0.2
 

@@ -7,7 +7,7 @@ if CLIENT then
 	SWEP.WepSelectIcon = surface.GetTextureID( "weapons/adrenaline" )
 end
 
-SWEP.ViewModel = "models/items/v_l4d2adren.mdl"
+SWEP.ViewModel = Model("models/items/v_l4d2adren.mdl")
 SWEP.WorldModel = "models/items/w_l4d2adren.mdl"
 SWEP.UseHands = true
 SWEP.ViewModelFOV = 56

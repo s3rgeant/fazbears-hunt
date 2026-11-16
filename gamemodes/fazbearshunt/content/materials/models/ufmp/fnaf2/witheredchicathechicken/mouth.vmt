@@ -18,5 +18,4 @@ $diffuseexp "1.5"
 $ambientocclusion "0"
 $normalmapalphaenvmapmask   "1"
 $basemapalphaphongmask "1"
-$nocull 1
 }

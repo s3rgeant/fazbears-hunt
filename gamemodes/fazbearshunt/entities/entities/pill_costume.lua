@@ -1275,3 +1275,12 @@ end
 function ENT:DrawTranslucent()
     self:Draw()
 end
+
+hook.Add("CalcMainActivity", "pk_pill_calc_activity", function(ply, vel)
+	local ent = pills.getMappedEnt(ply)
+
+	if IsValid(ent) then
+		ply:SetCycle( ent:GetCycle() )
+		return ACT_INVALID, ent:GetSequence()
+	end
+end)

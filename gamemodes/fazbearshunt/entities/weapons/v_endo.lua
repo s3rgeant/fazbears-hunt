@@ -6,7 +6,7 @@ if CLIENT then
 	CreateVBaseFovHandler(SWEP, "cl_fov_endo", "Endo", 100)
 end
 
-SWEP.ViewModel = "models/fh/animatronics/thudner_mountroid/vm/endo02.mdl"
+SWEP.ViewModel = Model("models/fh/animatronics/thudner_mountroid/vm/endo02.mdl")
 SWEP.m_WeaponDeploySpeed = 1
 SWEP.LandHold = 0.2
 

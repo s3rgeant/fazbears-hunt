@@ -8,7 +8,6 @@ local clr_fh_g = color_fazbearshunt.g
 local clr_fh_b = color_fazbearshunt.b
 
 local _font = "Share Tech Mono"
-local fonts =
 
 surface.CreateFont("settings.Tab", 
 	{font = _font, size = 18, weight = 500, extended = true})
@@ -29,6 +28,8 @@ local C = {
 	border = Color(65, 68, 68, 255),
 	text = Color(235, 235, 235),
 }
+
+local lastTab 
 
 local panelTypes = {
 	["slider"] = "FHSettingsSlider",
@@ -193,7 +194,7 @@ function WINDOW:Init()
 	
 	self.EscButton = esc
 
-	self:SetCategory(settings.categories.gameplay and "gameplay" or settings.catOrder[1])
+	self:SetCategory(lastTab or (settings.categories.gameplay and "gameplay") or settings.catOrder[1])
 end
 
 function WINDOW:OnRemove()
@@ -206,6 +207,7 @@ local c1, c2 = Color(10, 12, 12), Color(70, 74, 74)
 function WINDOW:SetCategory(categoryID)
 	if not settings.categories[categoryID] then return end
 	self.ActiveCategory = categoryID
+	lastTab = categoryID
 	for _, tab in ipairs(self.Tabs) do tab.Active = tab.CategoryID == categoryID end
 	
 	if IsValid(self.Scroll) then self.Scroll:Remove() end
@@ -677,12 +679,12 @@ local function loadSettings()
 	settings.RegisterSetting("interface", {type = "divider", label = "#fazhunt.context.animatronics_only"})
 	settings.RegisterSetting("interface", {type = "slider", label = "#fazhunt.ui_scale", convar = "fh_ui_scale", default = GetConVarNumber("fh_ui_scale"), 
 		min = 0.1, 
-		max = 1, 
+		max = 2.5, 
 		step = 0.1, 
 		decimals = 2, 
 		format = "percent"})
 	settings.RegisterSetting("interface", {type = "toggle", label = "#fazhunt.halo_teammates", convar = "fh_halo_teammates", default = GetConVarNumber("fh_halo_teammates")})
-	--settings.RegisterSetting("interface", {type = "button", label = "#fazhunt.anims_vm_fov", default = "#fazhunt.open_editor", func = settings.OpenPillsFovEditor})
+	settings.RegisterSetting("interface", {type = "button", label = "#fazhunt.anims_vm_fov", default = "#fazhunt.open_editor", func = settings.OpenPillsFovEditor})
 	settings.RegisterSetting("interface", {type = "divider", label = "#other"})
 	settings.RegisterSetting("interface", {type = "toggle", label = "#fazhunt.min_viewmodels", convar = "cl_use_min_viewmodels", default = GetConVarNumber("cl_use_min_viewmodels")})
 	settings.RegisterSetting("interface", {type = "toggle", label = "#fazhunt.dark_blindness", convar = "fh_dark_blindness", default = GetConVarNumber("fh_dark_blindness")})

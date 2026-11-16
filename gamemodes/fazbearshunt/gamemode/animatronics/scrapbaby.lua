@@ -74,7 +74,7 @@ end
 BABY.moveSpeed={
 	maxwalk=150,
 	walk=220,
-	run=485,
+	run=470,
 	ducked=80,
 }
 BABY.camera.offset=Vector(0, 0, 88)
@@ -247,8 +247,6 @@ BABY.playerCatch=function(ply, ent, claw, target)
 			target:SetJumpscared(false)
 			target:SetCollisionGroup(5)
 			target:CollisionRulesChanged()
-			
-			cooldown.SetSend(ply, "kill", 1.5)
 			
 			if target:IsPlayer() then
 				target:Freeze(false)

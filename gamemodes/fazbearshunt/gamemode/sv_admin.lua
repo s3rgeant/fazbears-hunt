@@ -366,6 +366,7 @@ end
 
 addAction( "fh_max_cupcakes", setCCFloat )
 addAction( "fh_round_duration", setCCFloat )
+addAction( "fh_gfreddy_spawn_chance", setCCFloat )
 addAction( "morph_myself", morphGuy)
 
 local function multPlayersAction(ply, action)

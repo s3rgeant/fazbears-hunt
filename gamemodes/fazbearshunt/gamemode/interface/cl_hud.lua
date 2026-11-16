@@ -13,7 +13,7 @@ cupcakes = cupcakes or 0
 local scrollOffsets = {}
 local scrollSpeeds = {}
 
-fh_ui_scale = CreateClientConVar('fh_ui_scale', 1, true, false, 'FH Ui Scale (Animatronics Hud Only)', 0, 2)
+fh_ui_scale = CreateClientConVar('fh_ui_scale', 1, true, false, 'FH Ui Scale (Animatronics Hud Only)', 0, 2.5)
 	
 local uiScale = fh_ui_scale:GetFloat() --[[ / (1920 / ScrW()) ]]--
 
@@ -228,7 +228,7 @@ function DrawKillerInterface()
 				else
 
 					draw.SimpleText(
-						formatTime(timeLeft),
+						formatTime(timeLeft, true),
 						"fh_hud_ability_time",
 						abilityX + abil_bg_width - 1,
 						abilityY + 1,
