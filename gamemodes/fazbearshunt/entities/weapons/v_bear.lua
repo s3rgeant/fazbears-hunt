@@ -28,11 +28,6 @@ function SWEP:SetupDataTables()
     return self.BaseClass.SetupDataTables and self.BaseClass.SetupDataTables(self)
 end
 
-function SWEP:Initialize()
-	self:SetSkin(self.Skin)
-	self:SetBodygroup(self:FindBodygroupByName(self.Bodygroup), 1)
-end
-
 function SWEP:SetupAnimations()
 	self:AddAnimation("run", nil, "bearrun")
 	self:AddAnimation("melee")

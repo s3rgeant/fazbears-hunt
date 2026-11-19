@@ -100,6 +100,8 @@ pills.clone("bear5_main", "pill_wfreddy2", {
 	
 	viewmodel={
 		weapon="v_bear",
+		skin=5,
+		bodyGroup="Microphone",
 	},
 	
 	killCondition=function(ply,ent)

@@ -82,6 +82,7 @@ end
 
 local selectingTil = false
 local curSelected = 0
+local lastWeapon
 
 local bw_w = 135
 local bw_h = 85
@@ -435,6 +436,13 @@ local function GetSortedWeapons(ply)
     end)
     return weapons
 end
+local function rememberLastWeapon(ply, selectedW)
+	local cur = ply:GetActiveWeapon()
+	
+	if IsValid(cur) and cur ~= selectedW then
+		lastWeapon = cur
+	end
+end
 hook.Add( "PlayerButtonDown", "fh_items_scroll", function( ply, button )
     if IsFirstTimePredicted() then
         if scrollKeys[button] then
@@ -480,6 +488,7 @@ hook.Add( "PlayerButtonDown", "fh_items_scroll", function( ply, button )
 				local selectedWep = weapons[curSelected]
 			
 				if IsValid(selectedWep) then
+					rememberLastWeapon(ply, selectedWep)
 					input.SelectWeapon(selectedWep)
 					selectingTil = CurTime() + 2.5
 					EmitSound("Player.WeaponSelectionClose", zero_vec)
@@ -496,6 +505,21 @@ hook.Add( "PlayerBindPress", "fh_weapon_scroll", function( ply, bind, pressed )
 	if not pressed then return end
 	
 	local curtime = CurTime()
+	
+	if bind == "lastinv" then
+		if IsValid(lastWeapon) then
+			local cur = ply:GetActiveWeapon()
+			
+			input.SelectWeapon(lastWeapon)
+			
+			if IsValid(cur) then
+				lastWeapon = cur
+			end
+		else
+			lastWeapon = nil
+		end
+		return
+	end
 	
 	local fastswitch = GetConVar("hud_fastswitch"):GetBool()
 	
@@ -538,6 +562,7 @@ hook.Add( "PlayerBindPress", "fh_weapon_scroll", function( ply, bind, pressed )
 			local selectedWep = weapons[curSelected]
 		
 			if IsValid(selectedWep) then
+				rememberLastWeapon(ply, selectedWep)
 				input.SelectWeapon(selectedWep)
 				selectingTil = curtime + 2.5
 				EmitSound("Player.WeaponSelectionClose", zero_vec)
@@ -556,6 +581,7 @@ hook.Add( "PlayerBindPress", "fh_weapon_scroll", function( ply, bind, pressed )
 		local selectedWep = weapons[curSelected]
 	
 		if IsValid(selectedWep) then
+			rememberLastWeapon(ply, selectedWep)
 			input.SelectWeapon(selectedWep)
 		end
 	
