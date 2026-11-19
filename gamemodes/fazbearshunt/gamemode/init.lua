@@ -1290,7 +1290,7 @@ end)
 
 function giveRandomKiller(...)
 	ErrorNoHaltWithStack("giveRandomKiller is DEPRECATED! Use GiveRandomKiller instead.\n")
-	GiveRandomKiller(...)
+	return GiveRandomKiller(...)
 end
 
 function GiveRandomKiller(ply, update)
@@ -1306,7 +1306,7 @@ function GiveRandomKiller(ply, update)
 	
 	local killer = fh.randomChoice(availableKillers)
 	
-	GiveKiller(ply, killer, nil, true)
+	local ent = GiveKiller(ply, killer, nil, true)
 	
 	if update then
 		for v, _ in pairs(animatronics) do
@@ -1318,6 +1318,7 @@ function GiveRandomKiller(ply, update)
 			end)
 		end
 	end
+	return ent
 end
 
 net.Receive("fh_initpostentity", function(len, ply)
