@@ -76,7 +76,7 @@ function SWEP:PrimaryAttack()
 	if animCount == 1 and fh.GetActiveUsedKiller("pill_springtrap") then
 		owner:SendLua('LocalPlayer():ChatPrint(language.GetPhrase("weapon_killmask.nearby"))')
 		return
-	elseif isGameOn and !roundActive then
+	elseif isGameOn and (!roundActive or roundEnding) or not isGameOn and fh.timer.Exists() then
 		owner:SendLua('LocalPlayer():ChatPrint(language.GetPhrase("weapon_killmask.wait"))')
 		return
 	end
@@ -108,7 +108,7 @@ local dropWeaponry = {
 }
 
 local clrR = Color(255,0,0,255)
-local clrDR = Color(100,0,0,255)
+local clrDR = Color(55,0,0,255)
 function SWEP:SpringLock()
 	local ply = self:GetOwner()
 	

@@ -245,3 +245,14 @@ hook.Add( "StartCommand", "fh_dummy_dragging", function( ply, cmd )
 		end
 	end
 end)
+
+hook.Add( "EntityTakeDamage", "fh_dummy", function( target, dmginfo )
+	if target:IsPlayer() then
+		local attacker = dmginfo:GetAttacker()
+		
+		if IsValid(attacker) and attacker:GetClass() == "fh_dummy" then
+			MsgC( Color( 255, 0, 0 ), "Dummy tried to hurt Player" .. target:Nick() .. " (pos: " .. tostring(attacker:GetPos()) .. " vel: " .. tostring(attacker:GetVelocity()) ")", "\n" )
+			return true
+		end
+	end
+end)

@@ -29,6 +29,22 @@ if SERVER then
 			end
 		end
 	end
+	
+	local fltr = {"entity_blocker"}
+	local function BreakObstacles(door, buster)
+		local pos = door:GetPos()
+		fltr[2] = door
+		local trace = { start = pos, endpos = pos, filter = fltr, collisiongroup = COLLISION_GROUP_PASSABLE_DOOR, ignoreworld = true }
+		local tr = util.TraceEntity( trace, door ) 
+		
+		if ( tr.Hit ) then
+			local target = tr.Entity
+			
+			if target:IsValid() then
+				target:TakeDamage(50, door, ply)
+			end
+		end
+	end
 
 	local function BustDoorTest(ply, tbl, fx)
 		local ent, surf = tbl[1], tbl[2]
@@ -161,6 +177,7 @@ if SERVER then
 		hook.Run("FuncDoorBust", ply, door)
 	
 		PushPlayersFromDoor(door, ply)
+		BreakObstacles(door, ply)
 		
 		timer.Simple(0.1, function()
 			if IsValid(door) then
@@ -191,6 +208,7 @@ if SERVER then
 		door:Fire("Use", "", 0, ply, ply)
 		door:Fire("Lock", "", 0)
 		PushPlayersFromDoor(door, ply)
+		BreakObstacles(door, ply)
 		
 		bustedDoors[door] = CurTime() + engine.TickInterval()
     end

@@ -82,7 +82,7 @@ function SWEP:Defend()
 	owner:GodEffects()
 	self:SetDefended(true)
 	
-	timer.Simple(2, function()
+	timer.Simple(5, function()
 		if IsValid(owner) then
 			owner:GodDisable()
 		end
@@ -157,7 +157,7 @@ hook.Add( "EntityTakeDamage", "crucifix_damage", function( target, dmginfo )
 					fx:SetEntity(v)
 					util.Effect("teslaHitBoxes",fx, true, true)
 			
-					attacker.SpeedSlowEnd = CurTime() + 1
+					attacker:SetSpeedSlowdown(1.8)
 					
 					local ent = attacker:GetPillCostume()
 					

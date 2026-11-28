@@ -441,7 +441,7 @@ local function breakBustDoorBase(ply, door, dur, createPhysDoor)
 
 	local pos = door:GetPos()
 	local skin = door:GetSkin()
-	local oldColl = door:GetCollisionGroup()
+	--local oldColl = door:GetCollisionGroup()
 
 	door:Fire("Unlock", "", 0)
 	door:Fire("Open", "", 0)
@@ -454,12 +454,12 @@ local function breakBustDoorBase(ply, door, dur, createPhysDoor)
 	timer.Simple(0, function()
 		if not IsValid(door) then return end
 
-		door:SetNoDraw(true)
 		door:SetNotSolid(true)
+		door:SetNoDraw(true)
 
 		for _, child in ipairs(door:GetChildren()) do
-			child:SetNoDraw(true)
 			child:SetNotSolid(true)
+			child:SetNoDraw(true)
 		end
 	end)
 
@@ -524,7 +524,7 @@ local function breakBustDoorBase(ply, door, dur, createPhysDoor)
 				child:SetNotSolid(false)
 			end
 
-			door:SetCollisionGroup(oldColl)
+			--door:SetCollisionGroup(oldColl)
 			door:CollisionRulesChanged()
 			door.IsBreakBusted = nil
 

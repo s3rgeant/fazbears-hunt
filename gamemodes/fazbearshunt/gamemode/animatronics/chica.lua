@@ -35,6 +35,11 @@ pills.register("pill_wchica2",{
 		},
 		gestures={
 			melee="melee",
+			
+			damaged1="damaged1",
+			damaged2="damaged2",
+			damaged3="damaged3",
+			jammerstun="jammerstun",
 		},
 	},
 	moveSpeed={

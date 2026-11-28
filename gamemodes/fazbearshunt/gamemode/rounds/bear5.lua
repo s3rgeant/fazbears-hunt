@@ -173,11 +173,13 @@ hook.Add("fh_postendgame", "bear5_win_dance", function(victory, anims)
 				timer.Simple(1, function()
 					local ent = pills.getMappedEnt(bear_ply)
 					
+					local angs = win_location:GetAngles()
+					
 					bear_ply:SetPos(win_location:GetPos() - win_location:GetForward() * 120)
-					bear_ply:SetEyeAngles(win_location:GetAngles())
-					bear_ply:SetRenderAngles(win_location:GetAngles())
+					bear_ply:SetEyeAngles(angs)
+					bear_ply:SetRenderAngles(angs)
 					ent:SetUseForceAngles(true)
-					ent:SetForceAngles(win_location:GetAngles())
+					ent:SetForceAngles(angs)
 					
 					for _, p in player.Iterator() do
 						p:SetViewEntity(win_camera)
@@ -185,6 +187,13 @@ hook.Add("fh_postendgame", "bear5_win_dance", function(victory, anims)
 						
 						p:ScreenFade( SCREENFADE.IN, Color( 0, 0, 0, 255 ), 1, 0 )
 					end
+					
+					hook.Add( "SetupPlayerVisibility", "fh_wincamera", function( ply, viewEntity )
+						if not IsValid(win_camera) then hook.Remove("SetupPlayerVisibility", "fh_wincamera") return end
+						if viewEntity:IsValid() and !viewEntity:TestPVS( win_camera ) then
+							AddOriginToPVS( win_camera:GetPos() )
+						end
+					end )
 					
 					net.Start("fh_play_sound")
 					net.WriteString("#music/pumpit.mp3")
@@ -196,9 +205,9 @@ hook.Add("fh_postendgame", "bear5_win_dance", function(victory, anims)
 						ent.animLoop = true
 						
 						-- ну ещё раз на всякий
-						bear_ply:SetEyeAngles(win_location:GetAngles())
-						bear_ply:SetRenderAngles(win_location:GetAngles())
-						ent:SetAngles(win_location:GetAngles())
+						bear_ply:SetEyeAngles(angs)
+						bear_ply:SetRenderAngles(angs)
+						ent:SetAngles(angs)
 					end)
 				end)
 			end

@@ -27,13 +27,17 @@ function meta:CreateRagdoll()
 	local ply_col = self:GetColor()
 	local ply_mat = self:GetMaterial()
 	
-	local playerModelIsRagdoll = self:GetBoneCount() > 1
+	local isRagdoll = util.IsValidRagdoll( ply_mdl )
+	local isProp = util.IsValidProp( ply_mdl )
 
 	local ent
-	if playerModelIsRagdoll then
+	if isRagdoll then
 		ent = ents.Create("prop_ragdoll")
-	else
+	elseif isProp then
 		ent = ents.Create("prop_physics")
+	else
+		ent = ents.Create("prop_ragdoll")
+		ply_mdl = "models/player/soldier_stripped.mdl"
 	end
 
 	ent:SetPos(ply_pos)
@@ -60,7 +64,7 @@ function meta:CreateRagdoll()
 	
 	local plyvel = self:GetVelocity()
 
-	if playerModelIsRagdoll then
+	if isRagdoll then
 		for i = 0, ent:GetPhysicsObjectCount() - 1 do
 			local bone = ent:GetPhysicsObjectNum(i)
 			

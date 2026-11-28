@@ -164,7 +164,7 @@ net.Receive("KillerPicked", function()
     local color = net.ReadColor()
     
     chat.AddText(
-        Color(255, 15, 15), playerName, " ", Color(255,255,255), language.GetPhrase("fazhunt.round.became"), " ", color, language.GetPhrase(animatronicName)
+        Color(255, 15, 15), playerName, " ", color_white, language.GetPhrase("fazhunt.round.became"), " ", color, language.GetPhrase(animatronicName)
     )
 end)
 
@@ -304,25 +304,29 @@ function GM:MouthMoveAnimation(ply)
     end
 end
 
+local teamClr = Color(0, 190, 0)
+local redClr = Color(255,0,0)
+local defaultClr = Color(90, 90, 90)
 hook.Add("OnPlayerChat", "fh_chat_message", function(ply, text, p_team, dead)
-    if not IsValid(ply) then return end
+	if not IsValid(ply) then return end
+	local pteam = ply:Team()
 	
-	local clr = team.GetColor( ply:Team() ) or Color(90, 90, 90)
+	local clr = team.GetColor( pteam ) or defaultClr
 	
-	local notDead = (p_team and ply:Team() ~= TEAM_SPECTATOR)
-	local dead = (p_team and ply:Team() == TEAM_SPECTATOR or !ply:Alive())
+	local notDead = (p_team and pteam ~= TEAM_SPECTATOR)
+	local dead = (p_team and pteam == TEAM_SPECTATOR or !ply:Alive())
 	
 	local team_txt = notDead and "(TEAM) " or dead and "*DEAD* " or ""
-	local team_clr = notDead and Color(0, 190, 0) or dead and Color(255,0,0)
+	local team_clr = notDead and teamClr or dead and redClr
 
-    chat.AddText(
-        team_clr, team_txt,
-        clr, ply:Nick(),
-        Color(255, 255, 255), ": ",
-        Color(255, 255, 255), text
-    )
+	chat.AddText(
+		team_clr, team_txt,
+		clr, ply:Nick(),
+		color_white, ": ",
+		color_white, text
+	)
 
-    return true
+	return true
 end)
 
 local halloweenColorCorrection = {
@@ -348,38 +352,38 @@ hook.Add("RenderScreenspaceEffects", "fh_bloom", function()
 end)
 
 hook.Add("EntityNetworkedVarChanged","fh_gamestatus_update", function(entity, name, old, new)
-    if entity == game.GetWorld() then
-        if name == 'gameOn' then
-            if new == true then
-                hook.Run("fh_prestartgame")
-            end
-        end
-        if name == 'roundActive' then
-            if new == true then
-                hook.Run("fh_poststartgame")
-            end
-        end
-        if name == 'roundEnding' then
-            if new == true then
-                hook.Run("fh_postendgame")
-            end
-        end
-    end
+	if entity == game.GetWorld() then
+		if name == 'gameOn' then
+			if new == true then
+				hook.Run("fh_prestartgame")
+			end
+		end
+		if name == 'roundActive' then
+			if new == true then
+				hook.Run("fh_poststartgame")
+			end
+		end
+		if name == 'roundEnding' then
+			if new == true then
+				hook.Run("fh_postendgame")
+			end
+		end
+	end
 	
 	if name == "HeldEnt" then
 		if entity:GetClass() == "prop_physics" then
 			hook.Run("HeldObjectStateChanged", entity, new)
 		end
 	end
-    if entity:IsPlayer() then
-        if name == 'KillerObsessed' then
-            if new == true then
-                hook.Run("FH_KillerObsessed", entity)
-            elseif new == false then
-                hook.Run("FH_KillerLostObsession", entity)
-            end
-        end
-    end
+	if entity:IsPlayer() then
+		if name == 'KillerObsessed' then
+			if new == true then
+				hook.Run("FH_KillerObsessed", entity)
+			elseif new == false then
+				hook.Run("FH_KillerLostObsession", entity)
+			end
+		end
+	end
 end)
 
 local myself

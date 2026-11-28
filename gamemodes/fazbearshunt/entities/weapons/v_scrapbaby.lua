@@ -224,13 +224,26 @@ function SWEP:ClawHit(target)
 		end
 		
 		if IsValid(claw) then
-			if target:IsAnimatronic() then
+			local isTeammate = target:IsAnimatronic()
+			local targetPos = target:GetPos()
+			local plyPos = ply:GetPos()
+			
+			local willSnatch = (targetPos:Distance(plyPos) < 300) or (plyPos.z - targetPos.z > 50)
+			
+			if isTeammate then
 				claw:EmitSound("animatronics/scrapbaby/baby_hook_teammate.mp3")
 				target._skipLandAnim = true
 			else
 				claw:EmitSound("animatronics/scrapbaby/baby_hook_success.mp3")
 			end
-			claw:SetSucker(target)
+			
+			if isTeammate and not willSnatch then
+				claw:SetSucker(ply)
+				target:SetNWEntity("_ScrapBabyHooker", NULL)
+				ply:SetNWEntity("_ScrapBabyHooker", target)
+			else
+				claw:SetSucker(target)
+			end
 			claw:SetPos(target:GetPos() + target:OBBCenter())
 			claw:SetParent(target)
 			
@@ -496,16 +509,32 @@ hook.Add( "PlayerSpawn", "reset_scrapbaby", function(ply)
 	end
 end)
 
+hook.Add( "DoPlayerDeath", "reset_scrapbaby", function(ply)
+	local suka = ply:GetNWEntity("_ScrapBabyHooker")
+	
+	timer.Remove("SmoothLookAt_"..ply:EntIndex())
+	
+	if IsValid(suka) then
+		ply:SetNWEntity("_ScrapBabyHooker", NULL)
+	end
+end)
+
 hook.Add( "Move", "scrapbaby_move", function( ply, mv )
 	local suka = ply:GetNWEntity("_ScrapBabyHooker")
 	if suka:IsValid() then
 		local wep = suka:GetActiveWeapon()
+		local sukaIsSB = ( IsValid(wep) and wep:GetClass() == "v_scrapbaby" and wep:GetClawFlyingHome() )
 		
-		if IsValid(wep) and wep:GetClass() == "v_scrapbaby" and wep:GetClawFlyingHome() then
+		if not sukaIsSB then
+			wep = ply:GetActiveWeapon()
+			sukaIsSB = ( IsValid(wep) and wep:GetClass() == "v_scrapbaby" and wep:GetClawFlyingHome() )
+		end
+		
+		if sukaIsSB then
 			local forceMove = false
 		
 			local targetPos = mv:GetOrigin()
-			local targetEyes = ply:EyePos()
+			local targetEyes = ply:GetPos()
 			--targetPos.z = 0
 			local sukaPos = suka:GetPos()
 			--sukaPos.z = 0

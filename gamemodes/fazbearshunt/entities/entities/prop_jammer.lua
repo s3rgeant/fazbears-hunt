@@ -15,14 +15,17 @@ ENT.Spawnable = false
 ENT.AdminOnly = false
 
 function ENT:Initialize()
+	self:SetModel( "models/fh/weapons/w_jammer.mdl" )
+	
+	self:PhysicsInit( SOLID_VPHYSICS )
+	self:SetMoveType( MOVETYPE_VPHYSICS )
+	self:SetSolid( SOLID_BBOX )
+	self:SetCollisionGroup(COLLISION_GROUP_PROJECTILE)
 
 	if ( CLIENT ) then return end
 
-	self:SetModel( "models/fh/weapons/w_jammer.mdl" )
-	self:PhysicsInit( SOLID_VPHYSICS )
-	self:SetMoveType( MOVETYPE_VPHYSICS )
-	self:SetSolid( SOLID_VPHYSICS )
-	self:SetCollisionGroup(COLLISION_GROUP_PROJECTILE)
+	self:SetTrigger(true)
+	self:UseTriggerBounds(true, 16)
 	
 	local phys = self:GetPhysicsObject()
 	if phys:IsValid() then
@@ -42,6 +45,31 @@ function ENT:OnRemove()
 	util.Effect( "GlassImpact", effectdata )
 	self:EmitSound("SolidMetal.BulletImpact")
 	
+end
+
+function ENT:Touch(ent)
+	if ent:IsPlayer() then
+		if SERVER and ent:IsAnimatronic() then
+			local owner = self:GetOwner()
+			
+			local pos = self:GetPos()
+			
+			local d = DamageInfo()
+			d:SetDamage( 15 )
+			d:SetAttacker( owner )
+			d:SetInflictor( self )
+			ent:TakeDamageInfo( d )
+			
+			local pill = ent:GetPillCostume()
+			
+			if pill:IsValid() then
+				JammerStunAnimatronic( ent, pill, owner, self )
+				
+				self.Activated = true
+			end
+			self:Remove()
+		end
+	end
 end
 
 function ENT:PhysicsCollide( data, physobj )

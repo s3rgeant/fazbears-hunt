@@ -1005,8 +1005,9 @@ hook.Add("FH_AnimatronicsLoaded", "endo02_abilities", function()
 					ent:SetMaterial()
 					ent:DrawShadow(true)
 					
-					MsgC( Color( 255, 0, 0 ), "Endo somehow got stuck -" .. ply:Nick() .. " (Shadow Freddy Submerge, " .. game.GetMap() .. tostring(ply:GetPos()) ")", "\n" )
+					MsgC( Color( 255, 0, 0 ), "Endo somehow got stuck -" .. ply:Nick() .. " (Shadow Freddy Submerge, " .. game.GetMap() .. tostring(ply:GetPos()) .. ")", "\n" )
 				end
+				ply:SetSpeedSlowdown(1.8)
 			end
 			ent:SetDefaultSpeed()
 		end

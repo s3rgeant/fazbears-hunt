@@ -94,6 +94,11 @@ BABY.chaseTheme="scrapbaby"
 BABY.startFunction=function(ply,ent)
 	chaseVoicelineChecker(ply, ent, "scrapbaby")
 end
+BABY.talk = {
+	jawbone="bip_lower_jaw",
+	reversed=true,
+	scale=1.5,
+}
 BABY.killCondition=function(ply,ent)
 	local wep = ply:GetActiveWeapon()
 	if IsValid(wep) and wep.CanJumpscare then
@@ -204,6 +209,7 @@ BABY.playerCatch=function(ply, ent, claw, target)
 		target._skipLandAnim = true
 		target:NoPlayerCollide(0.2)
 		
+		timer.Simple(0, function() if target:IsStuck(true) then target:Unstuck() end end)
 		return 
 	end
 	
@@ -316,7 +322,7 @@ hook.Add( "FH_ShouldSBabySnitchEntity", "scrapbaby_hook", function( target )
 			return false
 		end
 		
-		if target:GetNWString("_MangleHookReady") or target:GetNWString("_MangleHooked") then
+		if target:GetNWString("_MangleHooked") then
 			return false
 		end
 	end

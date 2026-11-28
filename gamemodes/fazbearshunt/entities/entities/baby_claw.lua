@@ -36,6 +36,12 @@ function ENT:Initialize()
 	end
 end
 
+function ENT:SetupDataTables()
+    self:NetworkVar("Bool", 0, "GoHome")
+    self:NetworkVar("Float", 0, "HopThink")
+    self:NetworkVar("Entity", 0, "Sucker")
+end
+
 function ENT:Touch(ent)
 	if ent:IsPlayer() then
 		local owner = self:GetOwner()
@@ -72,12 +78,6 @@ function ENT:Touch(ent)
 			phys:SetAngleDragCoefficient( 5000 )
 		end
 	end
-end
-
-function ENT:SetupDataTables()
-    self:NetworkVar("Bool", 0, "GoHome")
-    self:NetworkVar("Float", 0, "HopThink")
-    self:NetworkVar("Entity", 0, "Sucker")
 end
 
 function ENT:PhysicsSimulate( phys, deltatime )

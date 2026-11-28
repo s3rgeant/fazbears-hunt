@@ -41,11 +41,13 @@ hook.Add("fh_postendgame", "springtrap_win_dance", function(victory, anims)
 			timer.Simple(1, function()
 				local ent = pills.getMappedEnt(springtrap_ply)
 				
+				local angs = win_location:GetAngles()
+				
 				springtrap_ply:SetPos(win_location:GetPos())
-				springtrap_ply:SetEyeAngles(win_location:GetAngles())
-				springtrap_ply:SetRenderAngles(win_location:GetAngles())
+				springtrap_ply:SetEyeAngles(angs)
+				springtrap_ply:SetRenderAngles(angs)
 				ent:SetUseForceAngles(true)
-				ent:SetForceAngles(win_location:GetAngles())
+				ent:SetForceAngles(angs)
 				
 				for _, p in player.Iterator() do
 					p:SetViewEntity(win_camera)
@@ -53,6 +55,13 @@ hook.Add("fh_postendgame", "springtrap_win_dance", function(victory, anims)
 					
 					p:ScreenFade( SCREENFADE.IN, Color( 0, 0, 0, 255 ), 1, 0 )
 				end
+				
+				hook.Add( "SetupPlayerVisibility", "fh_wincamera", function( ply, viewEntity )
+					if not IsValid(win_camera) then hook.Remove("SetupPlayerVisibility", "fh_wincamera") return end
+					if viewEntity:IsValid() and !viewEntity:TestPVS( win_camera ) then
+						AddOriginToPVS( win_camera:GetPos() )
+					end
+				end )
 				
 				net.Start("fh_play_sound")
 				net.WriteString("#music/rampage.mp3")
@@ -64,9 +73,9 @@ hook.Add("fh_postendgame", "springtrap_win_dance", function(victory, anims)
 					ent.animLoop = true
 					
 					-- ну ещё раз на всякий
-					springtrap_ply:SetEyeAngles(win_location:GetAngles())
-					springtrap_ply:SetRenderAngles(win_location:GetAngles())
-					ent:SetAngles(win_location:GetAngles())
+					springtrap_ply:SetEyeAngles(angs)
+					springtrap_ply:SetRenderAngles(angs)
+					ent:SetAngles(angs)
 				end)
 			end)
 			

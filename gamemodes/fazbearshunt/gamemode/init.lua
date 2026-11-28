@@ -155,8 +155,8 @@ function GetKillerCountByPlayerCount(totalPlayers)
 end
 
 local currentAvailableKillers = {}
-function RememberAssignedKillers(t)
-	currentAvailableKillers = table.Flip(table.Copy(t))
+function RememberAssignedKillers(ply, t)
+	currentAvailableKillers[ply] = table.Flip(table.Copy(t))
 end
 
 forceAnimSelectTime = forceAnimSelectTime or 0
@@ -192,21 +192,29 @@ function AssignKillers()
 	
 	forceAnimSelectTime = CurTime() + 60
 	
-	RememberAssignedKillers(availableKillers)
-	for v, _ in pairs(curKillers) do
-		net.Start("fh_let_killers_choose")
-		net.WriteTable(availableKillers)
-		net.Send(v)
+	for ply, _ in pairs(curKillers) do
+		local killersList = hook.Run("HandleAssignedKillersList", ply, availableKillers)
+		
+		ProvideKillerList(ply, (killersList or availableKillers))
 	end
+end
+
+function ProvideKillerList(ply, list)
+	RememberAssignedKillers(ply, list)
+		
+	net.Start("fh_let_killers_choose")
+	net.WriteTable(list)
+	net.Send(ply)
 end
 
 hook.Add("Think", "fh_disallow_killers_choose", function()
 	if forceAnimSelectTime > 0 and CurTime() >= forceAnimSelectTime and isGameOn then
-		for ply, _ in pairs(animatronics) do
+		for ply, list in pairs(currentAvailableKillers) do
 			if IsValid(ply) and not IsValid(ply:GetPillCostume()) then
-				GiveRandomKiller(ply, true)
+				GiveRandomKiller(ply, true, table.GetKeys(list))
 			end
 		end
+		currentAvailableKillers = {}
 		forceAnimSelectTime = 0
 	end
 end)
@@ -268,6 +276,8 @@ local function GiveKillerShared(ply, killer, force, silent)
 			if ply == v then return end
 		end
 	end
+	
+	print('killername', killerName)
 		
 	usedKillers[killerName] = ply
 
@@ -1274,8 +1284,11 @@ net.Receive("fh_selected_killer", function(len, ply)
 		if animatronics[ply] and not pills.hasMappedEnt(ply) then
 			local killer = net.ReadString()
 			
-			if !usedKillers[killer] and currentAvailableKillers[killer] then
+			local availKillers = currentAvailableKillers[ply]
+			
+			if availKillers and !usedKillers[killer] and availKillers[killer] then
 				GiveKiller(ply, killer, nil, true)
+				currentAvailableKillers[killer] = nil
 				
 				for v, _ in pairs(animatronics) do
 					net.Start("fh_update_killer_selector")
@@ -1293,10 +1306,10 @@ function giveRandomKiller(...)
 	return GiveRandomKiller(...)
 end
 
-function GiveRandomKiller(ply, update)
+function GiveRandomKiller(ply, update, list)
 	update = update or false
 	
-    local availableKillers = table.GetKeys(killers.GetAllPreferables(curMaxKillers > 1))
+    local availableKillers = list or table.GetKeys(killers.GetAllPreferables(curMaxKillers > 1))
 	
 	for k, v in pairs(usedKillers) do
 		if table.HasValue(availableKillers, k) then

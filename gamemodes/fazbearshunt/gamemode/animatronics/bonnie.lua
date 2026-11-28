@@ -204,6 +204,15 @@ function YoursMine_Start(ply, target)
 	
 	if not IsValid(target) then return end
 	
+	if not target:Alive() then 
+		net.Start("fh_play_sound")
+		net.WriteString('ability_failed.wav')
+		net.Send(ply)
+		
+		cooldown.SetSend(ply, "yoursmine", 1) 
+		return 
+	end
+	
 	local ent = ply:GetPillCostume()
 	
 	if !bonnieSaveStats[ply] then bonnieSaveStats[ply] = {} end

@@ -110,15 +110,16 @@ local ignoredCollisionGroups = {
 	[COLLISION_GROUP_WEAPON] = true,
 }
 
-local function IsPlayerStuck(ply)
+local function IsPlayerStuck(ply, useCurrentCollision)
     if !IsValid(ply) then return false end
+	local pos = ply:GetPos()
     local tr = util.TraceHull({
-        start = ply:GetPos(),
-        endpos = ply:GetPos(),
+        start = pos,
+        endpos = pos,
         mins = ply:OBBMins(),
         maxs = ply:OBBMaxs(),
 		filter = ply,
-		collisiongroup = COLLISION_GROUP_PLAYER,
+		collisiongroup = (not useCurrentCollision and COLLISION_GROUP_PLAYER or ply:GetCollisionGroup()),
 		mask = MASK_PLAYERSOLID
     })
     return tr.Hit
@@ -247,8 +248,8 @@ end
 
 local PLAYER = FindMetaTable("Player")
 
-function PLAYER:IsStuck()
-	return IsPlayerStuck(self)
+function PLAYER:IsStuck(useCurrentCollision)
+	return IsPlayerStuck(self, useCurrentCollision)
 end
 
 function PLAYER:Unstuck(reservedPos)
