@@ -276,8 +276,6 @@ local function GiveKillerShared(ply, killer, force, silent)
 			if ply == v then return end
 		end
 	end
-	
-	print('killername', killerName)
 		
 	usedKillers[killerName] = ply
 

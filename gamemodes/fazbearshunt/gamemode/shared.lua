@@ -8,7 +8,7 @@ GM.Email = "N/A"
 GM.Website = "N/A"
 
 local color_fazbearshunt = Color(238, 49, 49)
-local fh_version = "5.0.0"
+local fh_version = "5.0.1"
 
 function fh.GetVersion()
     return fh_version
