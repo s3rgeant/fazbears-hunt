@@ -170,7 +170,7 @@ function draw_killer_selector()
 
 		box.DoClick = function()
 			
-			local key = "fazhunt.availableKillers.description." .. killerData[box.name].name
+			local key = "fazhunt.animatronics.description." .. killerData[box.name].name
 			local fullname = killerData[box.name].fullname
 			local localized = language.GetPhrase(key)
 			

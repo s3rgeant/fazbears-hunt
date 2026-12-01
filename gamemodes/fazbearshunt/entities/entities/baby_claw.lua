@@ -87,6 +87,8 @@ function ENT:UpdateTransmitState()
 	return TRANSMIT_ALWAYS
 end
 
+local vsixteen = Vector(0,0,16)
+local vtwentyfive = Vector(0,0,25)
 function ENT:Think()
 	local ply = self:GetOwner()
 	
@@ -104,7 +106,7 @@ function ENT:Think()
 	
 	if CLIENT and (self:GetGoHome() or self:GetSucker():IsValid()) then
 		if validowner then
-			local direction = self:GetPos() - (ply:EyePos() - Vector(0,0,16))
+			local direction = self:GetPos() - (ply:EyePos() - vsixteen)
 			direction:Normalize()
 			
 			self:SetAngles(direction:Angle())
@@ -135,7 +137,7 @@ function ENT:Think()
 		end
 		if CurTime() > self:GetHopThink() and not self:GetSucker():IsValid() then
 			if validowner then
-				local direction = self:GetPos() - (ply:EyePos() - Vector(0,0,16))
+				local direction = self:GetPos() - (ply:EyePos() - vsixteen)
 				direction:Normalize()
 				
 				--self:SetAngles(direction:Angle())
@@ -143,7 +145,7 @@ function ENT:Think()
 				local phys = self:GetPhysicsObject()
 				
 				if IsValid(phys) then
-					phys:SetVelocity(direction * -700 + Vector(0,0,25))
+					phys:SetVelocity(direction * -700 + vtwentyfive)
 				end
 				
 				self:SetHopThink(CurTime() + self.HopTime)
@@ -155,7 +157,7 @@ function ENT:Think()
 	if false and SERVER then
 		if validowner and self:GetVelocity():Length() >= 100 then
 			local tr = util.TraceLine({
-				start = ply:GetPos() + Vector(0,0,16),
+				start = ply:GetPos() + vsixteen,
 				endpos = self:GetPos(),
 				filter = {self, ply, self:GetSucker()}
 			})

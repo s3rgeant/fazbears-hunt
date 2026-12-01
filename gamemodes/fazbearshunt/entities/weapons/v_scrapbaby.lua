@@ -244,7 +244,7 @@ function SWEP:ClawHit(target)
 			else
 				claw:SetSucker(target)
 			end
-			claw:SetPos(target:GetPos() + target:OBBCenter())
+			claw:SetPos(targetPos + target:OBBCenter())
 			claw:SetParent(target)
 			
 			self.ProcessedHit = true
